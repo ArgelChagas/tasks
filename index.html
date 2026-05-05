@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finanças 2026</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>Organizador Financeiro 2026</h1>
+        <p>Controle entradas, saídas e prestações mês a mês.</p>
+      </header>
+
+      <section class="card">
+        <h2>Novo lançamento</h2>
+        <form id="entry-form">
+          <div class="grid">
+            <label>
+              Tipo
+              <select id="type" required>
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saída</option>
+                <option value="prestacao">Prestação</option>
+              </select>
+            </label>
+
+            <label>
+              Descrição
+              <input id="description" type="text" required placeholder="Ex: Salário, aluguel..." />
+            </label>
+
+            <label>
+              Valor (R$)
+              <input id="amount" type="number" step="0.01" min="0" required />
+            </label>
+
+            <label>
+              Mês
+              <select id="month" required></select>
+            </label>
+
+            <label id="installment-number-wrap" class="hidden">
+              Parcela atual
+              <input id="installment-number" type="number" min="1" value="1" />
+            </label>
+
+            <label id="installment-total-wrap" class="hidden">
+              Total de parcelas
+              <input id="installment-total" type="number" min="1" value="1" />
+            </label>
+
+            <label id="installment-paid-wrap" class="hidden inline-checkbox">
+              <input id="installment-paid" type="checkbox" />
+              Parcela deste mês já foi paga
+            </label>
+          </div>
+          <button type="submit">Salvar</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Resumo anual</h2>
+        <div class="summary">
+          <div>
+            <span>Entradas</span>
+            <strong id="total-entrada">R$ 0,00</strong>
+          </div>
+          <div>
+            <span>Saídas</span>
+            <strong id="total-saida">R$ 0,00</strong>
+          </div>
+          <div>
+            <span>Saldo</span>
+            <strong id="total-saldo">R$ 0,00</strong>
+          </div>
+          <div>
+            <span>Prestações pendentes</span>
+            <strong id="total-pendentes">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Lançamentos de 2026</h2>
+        <div id="entries-list" class="entries"></div>
+      </section>
+    </main>
+
+    <template id="entry-template">
+      <article class="entry">
+        <div>
+          <h3 class="entry-title"></h3>
+          <p class="entry-meta"></p>
+        </div>
+        <div class="entry-actions">
+          <span class="entry-amount"></span>
+          <button class="delete-btn" type="button">Excluir</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
