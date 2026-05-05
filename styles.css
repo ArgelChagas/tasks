@@ -112,3 +112,24 @@ button:hover {
   background: #dc2626;
   margin-top: 0;
 }
+
+.month-card {
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #f8faff;
+}
+
+.month-title {
+  margin: 0 0 0.75rem;
+  color: #1e3a8a;
+}
+
+.month-section h4 {
+  margin: 0.75rem 0;
+}
+
+.month-balance {
+  margin: 0.9rem 0 0;
+  font-weight: 700;
+}

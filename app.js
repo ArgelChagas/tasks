@@ -8,7 +8,6 @@ const form = document.getElementById("entry-form");
 const typeInput = document.getElementById("type");
 const monthInput = document.getElementById("month");
 const entriesList = document.getElementById("entries-list");
-const template = document.getElementById("entry-template");
 
 const installmentNumberWrap = document.getElementById("installment-number-wrap");
 const installmentTotalWrap = document.getElementById("installment-total-wrap");
@@ -45,17 +44,9 @@ function saveEntries() {
 }
 
 function renderSummary() {
-  const entradas = entries
-    .filter((entry) => entry.type === "entrada")
-    .reduce((sum, entry) => sum + entry.amount, 0);
-
-  const saidas = entries
-    .filter((entry) => entry.type !== "entrada")
-    .reduce((sum, entry) => sum + entry.amount, 0);
-
-  const pendentes = entries.filter(
-    (entry) => entry.type === "prestacao" && !entry.installmentPaid
-  ).length;
+  const entradas = entries.filter((entry) => entry.type === "entrada").reduce((sum, entry) => sum + entry.amount, 0);
+  const saidas = entries.filter((entry) => entry.type !== "entrada").reduce((sum, entry) => sum + entry.amount, 0);
+  const pendentes = entries.filter((entry) => entry.type === "prestacao" && !entry.installmentPaid).length;
 
   totalEntrada.textContent = formatBRL(entradas);
   totalSaida.textContent = formatBRL(saidas);
@@ -63,17 +54,66 @@ function renderSummary() {
   totalPendentes.textContent = String(pendentes);
 }
 
-function monthName(month) {
-  return MONTHS[month - 1] ?? `Mês ${month}`;
+function createEntryItem(entry) {
+  const row = document.createElement("article");
+  row.className = "entry";
+
+  const left = document.createElement("div");
+  const title = document.createElement("h3");
+  title.textContent = entry.description;
+  left.appendChild(title);
+
+  const meta = document.createElement("p");
+  if (entry.type === "prestacao") {
+    const status = entry.installmentPaid ? "Paga" : "Pendente para próximo mês";
+    meta.textContent = `Parcela ${entry.installmentNumber}/${entry.installmentTotal} • ${status}`;
+  } else {
+    meta.textContent = entry.type === "entrada" ? "Entrada" : "Saída";
+  }
+  left.appendChild(meta);
+
+  const right = document.createElement("div");
+  right.className = "entry-actions";
+
+  const amount = document.createElement("span");
+  amount.className = "entry-amount";
+  amount.textContent = formatBRL(entry.amount);
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "delete-btn";
+  deleteButton.textContent = "Excluir";
+  deleteButton.addEventListener("click", () => {
+    entries = entries.filter((item) => item.id !== entry.id);
+    saveEntries();
+    renderEntries();
+    renderSummary();
+  });
+
+  right.append(amount, deleteButton);
+  row.append(left, right);
+  return row;
 }
 
-function entryMeta(entry) {
-  if (entry.type === "prestacao") {
-    const status = entry.installmentPaid ? "paga" : "pendente para próximo mês";
-    return `${monthName(entry.month)} • Parcela ${entry.installmentNumber}/${entry.installmentTotal} • ${status}`;
+function createSection(titleText, items, emptyMessage) {
+  const section = document.createElement("section");
+  section.className = "month-section";
+
+  const title = document.createElement("h4");
+  title.textContent = `${titleText} (${items.length})`;
+  section.appendChild(title);
+
+  const container = document.createElement("div");
+  container.className = "entries";
+
+  if (!items.length) {
+    container.innerHTML = `<p>${emptyMessage}</p>`;
+  } else {
+    items.forEach((entry) => container.appendChild(createEntryItem(entry)));
   }
 
-  return `${monthName(entry.month)} • ${entry.type}`;
+  section.appendChild(container);
+  return section;
 }
 
 function renderEntries() {
@@ -84,23 +124,35 @@ function renderEntries() {
     return;
   }
 
-  const sortedEntries = [...entries].sort((a, b) => a.month - b.month);
+  MONTHS.forEach((monthName, index) => {
+    const month = index + 1;
+    const monthEntries = entries.filter((entry) => entry.month === month);
 
-  sortedEntries.forEach((entry) => {
-    const node = template.content.cloneNode(true);
-    node.querySelector(".entry-title").textContent = entry.description;
-    node.querySelector(".entry-meta").textContent = entryMeta(entry);
-    node.querySelector(".entry-amount").textContent = formatBRL(entry.amount);
+    if (!monthEntries.length) return;
 
-    const deleteButton = node.querySelector(".delete-btn");
-    deleteButton.addEventListener("click", () => {
-      entries = entries.filter((item) => item.id !== entry.id);
-      saveEntries();
-      renderEntries();
-      renderSummary();
-    });
+    const monthCard = document.createElement("article");
+    monthCard.className = "month-card";
 
-    entriesList.appendChild(node);
+    const monthTitle = document.createElement("h3");
+    monthTitle.className = "month-title";
+    monthTitle.textContent = monthName;
+
+    const entradas = monthEntries.filter((entry) => entry.type === "entrada");
+    const saidas = monthEntries.filter((entry) => entry.type === "saida" || entry.type === "prestacao");
+
+    monthCard.appendChild(monthTitle);
+    monthCard.appendChild(createSection("Entradas", entradas, "Sem entradas neste mês."));
+    monthCard.appendChild(createSection("Saídas", saidas, "Sem saídas neste mês."));
+
+    const totalEntradasMes = entradas.reduce((sum, entry) => sum + entry.amount, 0);
+    const totalSaidasMes = saidas.reduce((sum, entry) => sum + entry.amount, 0);
+
+    const monthBalance = document.createElement("p");
+    monthBalance.className = "month-balance";
+    monthBalance.textContent = `Saldo do mês: ${formatBRL(totalEntradasMes - totalSaidasMes)}`;
+    monthCard.appendChild(monthBalance);
+
+    entriesList.appendChild(monthCard);
   });
 }
 
